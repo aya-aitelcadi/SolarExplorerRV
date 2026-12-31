@@ -1,6 +1,6 @@
 # Solar_Explorer_RV
 
-## Textures, lumière et son (Personne 3)
+## Textures, lumière et son
 
 - **Textures** : 2K de Solar System Scope (CC BY 4.0, d'après la NASA), dans `Assets/Textures`. Le constructeur les applique par leur nom : ne jamais glisser une image directement sur un objet.
 - **Lumière** : Soleil en lumière ponctuelle (intensité 1000), lumière ambiante 0,55, légère auto-illumination des planètes (`PlanetGlow` = 0,3), brouillard du modèle VR désactivé.
