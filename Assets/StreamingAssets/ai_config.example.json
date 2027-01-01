@@ -1,0 +1,6 @@
+{
+  "apiKey": "COLLE_TA_CLE_ICI",
+  "chatModel": "gemini-flash-latest",
+  "ttsModel": "gemini-3.8-flash-tts",
+  "voice": "Kore"
+}

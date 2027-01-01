@@ -1,0 +1,76 @@
+{
+  "entries": [
+    {
+      "key": "intro",
+      "text": "Bienvenue dans l'espace ! Je suis Astra, ton guide. Il y a environ treize virgule huit milliards d'années, l'Univers est né lors du Big Bang. Bien plus tard, il y a environ quatre virgule six milliards d'années, un immense nuage de gaz et de poussières s'est effondré sur lui-même. Au centre est né le Soleil, qui rassemble à lui seul presque toute la masse du système solaire. Autour de lui, la matière restante s'est assemblée pour former huit planètes, des lunes, des astéroïdes et des comètes. Nous habitons la troisième planète, dans une galaxie appelée la Voie lactée, qui compte des centaines de milliards d'étoiles. Regarde autour de toi : tout ce que tu vois fait partie de cette histoire."
+    },
+    {
+      "key": "choix",
+      "text": "Alors, par où veux-tu commencer ? Pointe une planète avec ta manette pour que je te raconte son histoire. Tu peux aussi appuyer sur le bouton Parler et me dire, par exemple : emmène-moi sur Mars."
+    },
+    {
+      "key": "histoire_mercure",
+      "text": "Voici Mercure, la plus petite planète du système solaire et la plus proche du Soleil. Elle porte le nom du messager des dieux romains, car elle file très vite autour de notre étoile : une année n'y dure que quatre-vingt-huit jours. Mercure n'a presque pas d'atmosphère pour garder la chaleur. Le jour, il y fait plus de quatre cents degrés, et la nuit, moins cent quatre-vingts. Sa surface, couverte de cratères, ressemble à celle de notre Lune. Deux sondes l'ont visitée : Mariner dix dans les années soixante-dix, puis Messenger, entre deux mille onze et deux mille quinze."
+    },
+    {
+      "key": "histoire_venus",
+      "text": "Voici Vénus, souvent appelée la jumelle de la Terre, car elle a presque la même taille. Mais elle est très différente ! Son atmosphère, extrêmement épaisse, est faite surtout de gaz carbonique et provoque un effet de serre énorme : il y fait environ quatre cent soixante-cinq degrés. C'est la planète la plus chaude du système solaire, même plus que Mercure. Des nuages d'acide sulfurique la recouvrent. Autre curiosité : Vénus tourne sur elle-même à l'envers, et si lentement qu'un jour y dure plus longtemps qu'une année. Pour voir sa surface, les sondes ont dû utiliser des radars."
+    },
+    {
+      "key": "histoire_terre",
+      "text": "Voici la Terre, notre maison. C'est la seule planète où la vie est connue. Environ soixante et onze pour cent de sa surface est couverte d'eau, ce qui lui donne cette couleur bleue vue de l'espace. Son atmosphère, riche en azote et en oxygène, nous protège et permet la vie. Elle tourne autour du Soleil en trois cent soixante-cinq jours et un quart, accompagnée de la Lune, son unique satellite naturel. La lumière du Soleil met un peu plus de huit minutes pour nous atteindre. Observe aussi ses nuages : ils montrent que son atmosphère est bien vivante."
+    },
+    {
+      "key": "histoire_mars",
+      "text": "Voici Mars, la planète rouge. Sa couleur vient de la rouille, c'est-à-dire de l'oxyde de fer qui recouvre son sol. Mars possède le plus grand volcan connu du système solaire, Olympus Mons, haut d'environ vingt-deux kilomètres, soit environ deux fois et demie l'Everest. Elle a aussi un immense canyon, Valles Marineris, long d'environ quatre mille kilomètres. Son atmosphère est très fine et il y fait froid, mais des traces montrent que de l'eau liquide a coulé autrefois à sa surface. Plusieurs robots, comme Curiosity et Perseverance, l'explorent aujourd'hui."
+    },
+    {
+      "key": "histoire_jupiter",
+      "text": "Voici Jupiter, le géant du système solaire. Il est si gros que plus de mille trois cents Terres pourraient tenir à l'intérieur ! C'est une planète gazeuse, faite surtout d'hydrogène et d'hélium, sans surface solide. Sa célèbre Grande Tache rouge est une tempête plus large que la Terre, observée depuis plus de cent cinquante ans. Jupiter tourne très vite : son jour dure environ dix heures. Il possède plus de quatre-vingt-dix lunes, dont quatre grandes découvertes par Galilée : Io, Europe, Ganymède et Callisto. Ganymède est la plus grande lune du système solaire."
+    },
+    {
+      "key": "histoire_saturne",
+      "text": "Voici Saturne, la planète aux anneaux. Ces anneaux, faits de milliards de morceaux de glace et de roche, s'étendent sur des centaines de milliers de kilomètres, mais ils sont incroyablement fins : souvent seulement quelques dizaines de mètres d'épaisseur. Saturne est une géante gazeuse si légère qu'elle flotterait sur l'eau, si l'on trouvait un océan assez grand ! Elle possède plus de deux cent cinquante lunes. Titan, la plus grande, a une atmosphère épaisse et des lacs de méthane. La sonde Cassini a étudié Saturne pendant treize ans, jusqu'en deux mille dix-sept."
+    },
+    {
+      "key": "histoire_uranus",
+      "text": "Voici Uranus, une géante de glace de couleur bleu-vert, à cause du méthane de son atmosphère. Elle a été découverte en dix-sept cent quatre-vingt-un par l'astronome William Herschel : c'est la première planète trouvée avec un télescope. Uranus est très particulière : elle tourne couchée sur le côté, comme une boule qui roule sur son orbite. Ses saisons sont donc extrêmes : chaque pôle reste dans le noir, ou au soleil, pendant environ quarante-deux ans. Il y fait extrêmement froid, jusqu'à moins deux cent vingt-quatre degrés. Seule la sonde Voyager deux l'a visitée, en mille neuf cent quatre-vingt-six."
+    },
+    {
+      "key": "histoire_neptune",
+      "text": "Voici Neptune, la planète la plus lointaine du Soleil, d'un bleu profond. Elle a été découverte en mille huit cent quarante-six grâce au calcul : des mathématiciens avaient prévu sa position avant même de la voir ! Sur Neptune soufflent les vents les plus rapides du système solaire, jusqu'à environ deux mille kilomètres par heure. Elle met cent soixante-cinq ans pour faire le tour du Soleil. Sa plus grande lune, Triton, tourne dans le sens inverse de la rotation de la planète. Seule la sonde Voyager deux est passée près de Neptune, en mille neuf cent quatre-vingt-neuf."
+    },
+    {
+      "key": "fiche_mercure",
+      "text": "Mercure. Diamètre : quatre mille huit cent soixante-dix-neuf kilomètres. Distance moyenne au Soleil : cinquante-huit millions de kilomètres. Durée d'une révolution autour du Soleil : quatre-vingt-huit jours. La plus petite planète et la plus proche du Soleil. Sa surface est couverte de cratères."
+    },
+    {
+      "key": "fiche_venus",
+      "text": "Vénus. Diamètre : douze mille cent quatre kilomètres. Distance moyenne au Soleil : cent huit millions de kilomètres. Durée d'une révolution autour du Soleil : deux cent vingt-cinq jours. La planète la plus chaude du système solaire. Elle tourne à l'envers."
+    },
+    {
+      "key": "fiche_terre",
+      "text": "La Terre. Diamètre : douze mille sept cent quarante-deux kilomètres. Distance moyenne au Soleil : cent cinquante millions de kilomètres. Durée d'une révolution autour du Soleil : trois cent soixante-cinq jours. La seule planète connue qui abrite la vie. Environ soixante et onze pour cent de sa surface est de l'eau."
+    },
+    {
+      "key": "fiche_mars",
+      "text": "Mars. Diamètre : six mille sept cent soixante-dix-neuf kilomètres. Distance moyenne au Soleil : deux cent vingt-huit millions de kilomètres. Durée d'une révolution autour du Soleil : six cent quatre-vingt-sept jours. La planète rouge : une surface rougeâtre avec des cratères et le plus grand volcan connu."
+    },
+    {
+      "key": "fiche_jupiter",
+      "text": "Jupiter. Diamètre : cent trente-neuf mille huit cent vingt kilomètres. Distance moyenne au Soleil : sept cent soixante-dix-huit millions de kilomètres. Durée d'une révolution autour du Soleil : onze virgule neuf ans. La plus grande planète : une géante gazeuse avec une tempête géante, la Grande Tache rouge."
+    },
+    {
+      "key": "fiche_saturne",
+      "text": "Saturne. Diamètre : cent seize mille quatre cent soixante kilomètres. Distance moyenne au Soleil : mille quatre cent trente-quatre millions de kilomètres. Durée d'une révolution autour du Soleil : vingt-neuf virgule cinq ans. Célèbre pour ses anneaux faits de glace et de roche. Elle est moins dense que l'eau."
+    },
+    {
+      "key": "fiche_uranus",
+      "text": "Uranus. Diamètre : cinquante mille sept cent vingt-quatre kilomètres. Distance moyenne au Soleil : deux mille huit cent soixante et onze millions de kilomètres. Durée d'une révolution autour du Soleil : quatre-vingt-quatre ans. Une géante de glace qui tourne couchée sur le côté."
+    },
+    {
+      "key": "fiche_neptune",
+      "text": "Neptune. Diamètre : quarante-neuf mille deux cent quarante-quatre kilomètres. Distance moyenne au Soleil : quatre mille quatre cent quatre-vingt-quinze millions de kilomètres. Durée d'une révolution autour du Soleil : cent soixante-cinq ans. La planète la plus lointaine, avec les vents les plus rapides du système solaire."
+    }
+  ]
+}

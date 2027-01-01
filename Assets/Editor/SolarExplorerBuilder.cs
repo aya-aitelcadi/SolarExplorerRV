@@ -79,7 +79,7 @@ public static class SolarExplorerBuilder
         }
 
         // Nettoyage d'une construction précédente
-        foreach (string n in new[] { "SolarSystem", "Managers", "InfoCanvas", "OverviewPoint" })
+        foreach (string n in new[] { "SolarSystem", "Managers", "InfoCanvas", "AssistantCanvas", "OverviewPoint" })
         {
             GameObject old = GameObject.Find(n);
             if (old != null) UnityEngine.Object.DestroyImmediate(old);
@@ -184,17 +184,22 @@ public static class SolarExplorerBuilder
             AddInteractable(model.gameObject, info);
         }
 
+        // Objets Blender en plus : satellite, station spatiale, ceinture d'astéroïdes (si les FBX existent)
+        AddExtras(root.transform);
+
         // Vue générale
         GameObject ov = new GameObject("OverviewPoint");
         ov.transform.position = new Vector3(0f, 35f, -110f);   // proche : en VR on tourne la tête pour voir tout le système
 
         // Managers
         GameObject mg = new GameObject("Managers");
+        AudioSource ambientSource = null;
         // Son d'ambiance : joue en boucle Assets/Audio/ambiance.mp3 s'il existe
         AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/ambiance.mp3");
         if (clip != null)
         {
             AudioSource a = mg.AddComponent<AudioSource>();
+            ambientSource = a;
             a.clip = clip; a.loop = true; a.playOnAwake = true; a.volume = 0.4f;
             a.spatialBlend = 0f;   // son 2D : entendu partout, pas de direction
         }
@@ -240,6 +245,10 @@ public static class SolarExplorerBuilder
         MakeButton(cg.transform, "Orbites", 2, mgr.ToggleOrbits);
         MakeButton(cg.transform, "Comparer", 3, mgr.ToggleCompare);
 
+        // Assistant Astra : guide vocal, questions texte / voix, narration des fiches
+        GameObject assistantCanvas;
+        AssistantController assistant = BuildAssistant(mg, cam, ov.transform, mgr, ambientSource, out assistantCanvas);
+
         if (UnityEngine.Object.FindFirstObjectByType<EventSystem>() == null)
         {
             GameObject es = new GameObject("EventSystem", typeof(EventSystem));
@@ -253,6 +262,8 @@ public static class SolarExplorerBuilder
         mgr.travel = travel;
         mgr.playerCamera = cam != null ? cam.transform : null;
         mgr.infoPanel = cg;
+        mgr.assistantPanel = assistantCanvas;
+        mgr.assistant = assistant;
         mgr.titleText = title;
         mgr.bodyText = body;
         mgr.planets = motions.ToArray();
@@ -283,7 +294,12 @@ public static class SolarExplorerBuilder
         r += (AssetDatabase.LoadAssetAtPath<GameObject>(ModelsPath + "Saturne.fbx") != null ? "OK       " : "absent   ") + "Models/Saturne.fbx (sinon sphère + anneau générés)\n\n";
         foreach (string t in TextureNames)
             r += (LoadTex(t) != null ? "OK       " : "absente  ") + "Texture " + t + "\n";
-        r += "\n'absent(e)' n'est pas bloquant : une couleur de secours est utilisée.";
+        AudioClip[] narrations = Resources.LoadAll<AudioClip>("Narration");
+        r += "\n" + (narrations.Length >= 18 ? "OK       " : "absent   ") + "Narrations audio : " + narrations.Length + " fichier(s) dans Resources/Narration (18 attendus)\n";
+        r += (Resources.Load<TextAsset>("narration_fr") != null ? "OK       " : "MANQUE   ") + "Textes narration_fr.json\n";
+        r += (File.Exists("Assets/StreamingAssets/ai_config.json") ? "OK       " : "absent   ") + "StreamingAssets/ai_config.json (clé API : IA en ligne)\n";
+        r += (AssetDatabase.LoadAssetAtPath<GameObject>(ModelsPath + "Satellite.fbx") != null ? "OK       " : "absent   ") + "Models/Satellite.fbx, Station.fbx, Asteroide.fbx (Blender)\n";
+        r += "\n'absent(e)' n'est pas bloquant : une solution de secours est utilisée.";
         Debug.Log(r);
         EditorUtility.DisplayDialog("Solar Explorer - vérification", r, "OK");
     }
@@ -555,6 +571,246 @@ public static class SolarExplorerBuilder
                     t.Namespace.StartsWith("UnityEngine.XR.Interaction.Toolkit")) return t;
         }
         return null;
+    }
+
+    // ---------- Objets Blender en plus ----------
+    static GameObject LoadExtra(string name, Dictionary<string, Material> cache)
+    {
+        GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(ModelsPath + name + ".fbx");
+        if (asset == null) return null;
+        GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+        foreach (Renderer r in go.GetComponentsInChildren<Renderer>())
+        {
+            Material[] ms = r.sharedMaterials;
+            for (int i = 0; i < ms.Length; i++)
+            {
+                string mn = ms[i] != null ? ms[i].name : "Corps";
+                Material m;
+                if (!cache.TryGetValue(mn, out m))
+                {
+                    m = MakeMat("Extra_" + mn, ExtraColor(mn), null, false);
+                    cache[mn] = m;
+                }
+                ms[i] = m;
+            }
+            r.sharedMaterials = ms;
+        }
+        return go;
+    }
+
+    // Couleur de chaque matériau défini dans Blender (voir BlenderSources/make_extras.py)
+    static Color ExtraColor(string matName)
+    {
+        string n = matName.ToLowerInvariant();
+        if (n.StartsWith("panneau")) return new Color(0.08f, 0.16f, 0.45f);
+        if (n.StartsWith("or")) return new Color(0.85f, 0.65f, 0.15f);
+        if (n.StartsWith("roche")) return new Color(0.38f, 0.34f, 0.30f);
+        if (n.StartsWith("blanc")) return new Color(0.92f, 0.92f, 0.94f);
+        if (n.StartsWith("metal")) return new Color(0.65f, 0.67f, 0.72f);
+        return new Color(0.75f, 0.76f, 0.80f);
+    }
+
+    static void AddExtras(Transform root)
+    {
+        Dictionary<string, Material> cache = new Dictionary<string, Material>();
+        Transform earth = root.Find("Terre");
+
+        // Satellite en orbite autour de la Terre
+        GameObject sat = LoadExtra("Satellite", cache);
+        if (sat != null && earth != null)
+        {
+            GameObject pivot = new GameObject("SatellitePivot");
+            pivot.transform.SetParent(earth, false);
+            SimpleRotator rot = pivot.AddComponent<SimpleRotator>();
+            rot.axis = new Vector3(0.3f, 1f, 0f);
+            rot.speed = 35f;
+            sat.name = "Satellite";
+            sat.transform.SetParent(pivot.transform, false);
+            sat.transform.localPosition = new Vector3(6f, 0f, 0f);
+            sat.transform.localScale = Vector3.one * 0.5f;
+        }
+
+        // Station spatiale, sur une autre orbite autour de la Terre
+        GameObject station = LoadExtra("Station", cache);
+        if (station != null && earth != null)
+        {
+            GameObject pivot = new GameObject("StationPivot");
+            pivot.transform.SetParent(earth, false);
+            pivot.transform.localRotation = Quaternion.Euler(0f, 0f, 50f);
+            SimpleRotator rot = pivot.AddComponent<SimpleRotator>();
+            rot.axis = Vector3.up;
+            rot.speed = -45f;
+            station.name = "Station";
+            station.transform.SetParent(pivot.transform, false);
+            station.transform.localPosition = new Vector3(7.5f, 0f, 0f);
+            station.transform.localScale = Vector3.one * 0.35f;
+        }
+
+        // Ceinture d'astéroïdes entre Mars et Jupiter
+        GameObject proto = LoadExtra("Asteroide", cache);
+        if (proto != null)
+        {
+            GameObject belt = new GameObject("CeintureAsteroides");
+            belt.transform.SetParent(root, false);
+            SimpleRotator rot = belt.AddComponent<SimpleRotator>();
+            rot.axis = Vector3.up;
+            rot.speed = 0.8f;
+            System.Random rnd = new System.Random(42);
+            for (int i = 0; i < 70; i++)
+            {
+                GameObject a = (i == 0) ? proto : (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(ModelsPath + "Asteroide.fbx"));
+                if (i > 0)
+                    foreach (Renderer r in a.GetComponentsInChildren<Renderer>())
+                    {
+                        Material[] ms = r.sharedMaterials;
+                        for (int k = 0; k < ms.Length; k++)
+                        {
+                            string mn = ms[k] != null ? ms[k].name : "Roche";
+                            Material m;
+                            if (cache.TryGetValue(mn, out m)) ms[k] = m;
+                        }
+                        r.sharedMaterials = ms;
+                    }
+                double ang = rnd.NextDouble() * Math.PI * 2.0;
+                float rad = 59f + (float)rnd.NextDouble() * 7f;
+                float y = ((float)rnd.NextDouble() - 0.5f) * 3f;
+                a.name = "Asteroide_" + i;
+                a.transform.SetParent(belt.transform, false);
+                a.transform.localPosition = new Vector3(Mathf.Cos((float)ang) * rad, y, Mathf.Sin((float)ang) * rad);
+                a.transform.localRotation = Quaternion.Euler((float)rnd.NextDouble() * 360f, (float)rnd.NextDouble() * 360f, 0f);
+                a.transform.localScale = Vector3.one * (0.25f + (float)rnd.NextDouble() * 0.6f);
+            }
+        }
+    }
+
+    // ---------- Panneau de l'assistant Astra ----------
+    static AssistantController BuildAssistant(GameObject mg, Camera cam, Transform ov, SolarSystemManager mgr,
+                                              AudioSource ambient, out GameObject canvasGo)
+    {
+        GeminiClient gemini = mg.AddComponent<GeminiClient>();
+        VoiceRecorder recorder = mg.AddComponent<VoiceRecorder>();
+        AssistantController ac = mg.AddComponent<AssistantController>();
+
+        GameObject vs = new GameObject("VoiceSource");
+        vs.transform.SetParent(mg.transform, false);
+        AudioSource voice = vs.AddComponent<AudioSource>();
+        voice.playOnAwake = false;
+        voice.spatialBlend = 0f;   // voix 2D : entendue partout
+        voice.volume = 1f;
+
+        GameObject ag = new GameObject("AssistantCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        canvasGo = ag;
+        Canvas canvas = ag.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.worldCamera = cam;
+        RectTransform crt = ag.GetComponent<RectTransform>();
+        crt.sizeDelta = new Vector2(700f, 560f);
+        crt.localScale = Vector3.one * 0.002f;
+        crt.position = ov.position + new Vector3(2f, 0f, 2f);
+        Type tdr = FindXRType("TrackedDeviceGraphicRaycaster");
+        if (tdr != null) ag.AddComponent(tdr); else ag.AddComponent<GraphicRaycaster>();
+
+        GameObject bg = new GameObject("Panel", typeof(RectTransform), typeof(Image));
+        bg.transform.SetParent(ag.transform, false);
+        Stretch(bg.GetComponent<RectTransform>());
+        bg.GetComponent<Image>().color = new Color(0.02f, 0.03f, 0.12f, 0.85f);
+
+        TMP_Text title = MakeText(ag.transform, "Titre", 38, TextAlignmentOptions.Center);
+        title.text = "Assistant Astra";
+        Place(title.rectTransform, 20f, 8f, 660f, 54f);
+
+        TMP_Text guideLabel, micLabel, l;
+        MakeButtonAt(ag.transform, "Guide vocal : NON", 20f, 70f, 320f, 58f, 24, ac.ToggleGuide, out guideLabel);
+        MakeButtonAt(ag.transform, "Parler (micro)", 360f, 70f, 320f, 58f, 24, ac.ToggleMic, out micLabel);
+
+        TMP_InputField input = MakeInput(ag.transform, 20f, 142f, 500f, 54f, "Écris ta question ici...");
+        MakeButtonAt(ag.transform, "Envoyer", 535f, 142f, 145f, 54f, 22, ac.AskTyped, out l);
+
+        MakeButtonAt(ag.transform, AssistantController.QuickLabels[0], 20f, 208f, 216f, 54f, 18, ac.Quick1, out l);
+        MakeButtonAt(ag.transform, AssistantController.QuickLabels[1], 242f, 208f, 216f, 54f, 18, ac.Quick2, out l);
+        MakeButtonAt(ag.transform, AssistantController.QuickLabels[2], 464f, 208f, 216f, 54f, 18, ac.Quick3, out l);
+
+        TMP_Text status = MakeText(ag.transform, "Statut", 20, TextAlignmentOptions.Left);
+        status.color = new Color(0.7f, 0.85f, 1f, 1f);
+        Place(status.rectTransform, 24f, 270f, 652f, 34f);
+
+        TMP_Text answer = MakeText(ag.transform, "Reponse", 23, TextAlignmentOptions.TopLeft);
+        Place(answer.rectTransform, 24f, 306f, 652f, 190f);
+
+        MakeButtonAt(ag.transform, "Écouter la fiche", 20f, 500f, 320f, 50f, 22, ac.ReadSheet, out l);
+        MakeButtonAt(ag.transform, "Arrêter la voix", 360f, 500f, 320f, 50f, 22, ac.StopVoiceButton, out l);
+
+        ac.manager = mgr;
+        ac.gemini = gemini;
+        ac.recorder = recorder;
+        ac.voice = voice;
+        ac.ambient = ambient;
+        ac.answerText = answer;
+        ac.statusText = status;
+        ac.guideLabel = guideLabel;
+        ac.micLabel = micLabel;
+        ac.input = input;
+        return ac;
+    }
+
+    // Place un élément d'interface : coin haut-gauche (x, y), taille (w, h)
+    static void Place(RectTransform rt, float x, float y, float w, float h)
+    {
+        rt.anchorMin = new Vector2(0f, 1f);
+        rt.anchorMax = new Vector2(0f, 1f);
+        rt.pivot = new Vector2(0f, 1f);
+        rt.sizeDelta = new Vector2(w, h);
+        rt.anchoredPosition = new Vector2(x, -y);
+    }
+
+    static void MakeButtonAt(Transform parent, string label, float x, float y, float w, float h, int size,
+                             UnityAction action, out TMP_Text labelText)
+    {
+        GameObject g = new GameObject("Btn_" + label, typeof(RectTransform), typeof(Image), typeof(Button));
+        g.transform.SetParent(parent, false);
+        Place(g.GetComponent<RectTransform>(), x, y, w, h);
+        Image img = g.GetComponent<Image>();
+        img.color = new Color(0.15f, 0.35f, 0.7f, 1f);
+        Button b = g.GetComponent<Button>();
+        b.targetGraphic = img;
+        TMP_Text t = MakeText(g.transform, "Label", size, TextAlignmentOptions.Center);
+        t.text = label;
+        Stretch(t.rectTransform);
+        UnityEventTools.AddPersistentListener(b.onClick, action);
+        labelText = t;
+    }
+
+    static TMP_InputField MakeInput(Transform parent, float x, float y, float w, float h, string placeholder)
+    {
+        GameObject g = new GameObject("QuestionInput", typeof(RectTransform), typeof(Image));
+        g.transform.SetParent(parent, false);
+        Place(g.GetComponent<RectTransform>(), x, y, w, h);
+        Image img = g.GetComponent<Image>();
+        img.color = new Color(0.92f, 0.94f, 1f, 1f);
+
+        GameObject area = new GameObject("TextArea", typeof(RectTransform), typeof(RectMask2D));
+        area.transform.SetParent(g.transform, false);
+        RectTransform art = area.GetComponent<RectTransform>();
+        Stretch(art);
+        art.offsetMin = new Vector2(10f, 4f);
+        art.offsetMax = new Vector2(-10f, -4f);
+
+        TMP_Text ph = MakeText(area.transform, "Placeholder", 22, TextAlignmentOptions.Left);
+        ph.text = placeholder;
+        ph.color = new Color(0.4f, 0.4f, 0.5f, 1f);
+        ph.fontStyle = FontStyles.Italic;
+        Stretch(ph.rectTransform);
+
+        TMP_Text tx = MakeText(area.transform, "Text", 22, TextAlignmentOptions.Left);
+        tx.color = Color.black;
+        Stretch(tx.rectTransform);
+
+        TMP_InputField f = g.AddComponent<TMP_InputField>();
+        f.textViewport = art;
+        f.textComponent = tx;
+        f.placeholder = ph;
+        f.targetGraphic = img;
+        return f;
     }
 
     // ----- Petits outils d'interface -----
