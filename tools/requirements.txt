@@ -1,0 +1,2 @@
+# Seulement si tu utilises le moteur gratuit "edge" :
+edge-tts
